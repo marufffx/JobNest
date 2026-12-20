@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+
+{% block title %}Delete Vacancy — Job.Nest{% endblock %}
+
+{% block content %}
+<div class="auth-wrapper">
+    <div class="card auth-card">
+        <h1 class="auth-title">Delete vacancy?</h1>
+        <p class="auth-subtitle">
+            Are you sure you want to permanently delete <strong>{{ job.title }}</strong>?
+            All applications linked to this vacancy will also be removed.
+        </p>
+
+        <form method="post" class="form-actions">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-danger">Yes, delete</button>
+            <a href="{% url 'applications:employer_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        </form>
+    </div>
+</div>
+{% endblock %}

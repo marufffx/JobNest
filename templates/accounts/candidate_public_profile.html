@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Candidate: {{ candidate.username }} — Job.Nest{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <a href="{% url 'applications:employer_dashboard' %}" class="back-link">&larr; Back to Dashboard</a>
+        <h1 class="page-title">
+            {% if candidate.get_full_name %}{{ candidate.get_full_name }}{% else %}{{ candidate.username }}{% endif %}
+        </h1>
+        <p class="page-subtitle">Candidate profile and application details.</p>
+    </div>
+    {% if profile.cv %}
+        <a href="{% url 'accounts:download_cv' candidate.pk %}" class="btn btn-primary">Download CV</a>
+    {% endif %}
+</div>
+
+<div class="two-col-layout">
+    <div class="card detail-card">
+        <h2 class="card-section-title">About</h2>
+        <p class="preserve-lines">{{ profile.bio|default:"No bio provided." }}</p>
+
+        <hr class="divider">
+        <h2 class="card-section-title">Skills</h2>
+        {% if profile.skills_list %}
+            <div class="tag-row">
+                {% for skill in profile.skills_list %}
+                    <span class="tag">{{ skill }}</span>
+                {% endfor %}
+            </div>
+        {% else %}
+            <p class="muted-text">No skills listed.</p>
+        {% endif %}
+
+        <hr class="divider">
+        <h2 class="card-section-title">Education</h2>
+        <p class="preserve-lines">{{ profile.education|default:"No education details provided." }}</p>
+
+        <hr class="divider">
+        <h2 class="card-section-title">Experience</h2>
+        <p class="preserve-lines">{{ profile.experience|default:"No work experience provided." }}</p>
+    </div>
+
+    <aside class="side-column">
+        <div class="card info-card">
+            <h3 class="section-label">Contact Info</h3>
+            <dl class="meta-list">
+                <dt>Username</dt>
+                <dd>{{ candidate.username }}</dd>
+                <dt>Email</dt>
+                <dd>{{ candidate.email|default:"Not provided" }}</dd>
+                <dt>Phone</dt>
+                <dd>{{ profile.phone|default:"Not provided" }}</dd>
+                <dt>Location</dt>
+                <dd>{{ profile.location|default:"Not provided" }}</dd>
+                <dt>Resume</dt>
+                <dd>
+                    {% if profile.cv %}
+                        <a href="{% url 'accounts:download_cv' candidate.pk %}" class="text-link">{{ profile.cv_filename }}</a>
+                    {% else %}
+                        Not uploaded
+                    {% endif %}
+                </dd>
+            </dl>
+        </div>
+
+        <div class="card info-card mt-16">
+            <h3 class="section-label">Applications to Your Company</h3>
+            {% for app in candidate_applications %}
+                <div class="mini-app-item">
+                    <div class="mini-app-head">
+                        <a href="{% url 'jobs:job_detail' app.job.pk %}" class="text-link">{{ app.job.title }}</a>
+                        <span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+                    </div>
+                    <div class="muted-text small-text">Applied {{ app.created_at|date:"M j, Y" }}</div>
+                    {% if app.cover_letter %}
+                        <p class="cover-letter-box">{{ app.cover_letter }}</p>
+                    {% endif %}
+                </div>
+            {% endfor %}
+        </div>
+    </aside>
+</div>
+{% endblock %}

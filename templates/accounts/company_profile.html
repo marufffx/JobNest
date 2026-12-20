@@ -1,0 +1,85 @@
+{% extends "base.html" %}
+
+{% block title %}Company Profile — Job.Nest{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Company Profile</h1>
+        <p class="page-subtitle">This information appears alongside your published job listings.</p>
+    </div>
+    <a href="{% url 'applications:employer_dashboard' %}" class="btn btn-secondary">Back to Dashboard</a>
+</div>
+
+<div class="two-col-layout">
+    <div class="card form-card">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="{{ form.name.id_for_label }}">Company name</label>
+                {{ form.name }}
+                {% if form.name.errors %}
+                    <div class="field-error">{{ form.name.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-row">
+                <div class="form-group">
+                    <label for="{{ form.location.id_for_label }}">Location</label>
+                    {{ form.location }}
+                    {% if form.location.errors %}
+                        <div class="field-error">{{ form.location.errors.0 }}</div>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="{{ form.website.id_for_label }}">Website</label>
+                    {{ form.website }}
+                    {% if form.website.errors %}
+                        <div class="field-error">{{ form.website.errors.0 }}</div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.description.id_for_label }}">Company description</label>
+                {{ form.description }}
+                {% if form.description.errors %}
+                    <div class="field-error">{{ form.description.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <div class="form-group">
+                <label for="{{ form.logo.id_for_label }}">Company logo (optional)</label>
+                {{ form.logo }}
+                {% if form.logo.errors %}
+                    <div class="field-error">{{ form.logo.errors.0 }}</div>
+                {% endif %}
+            </div>
+
+            <button type="submit" class="btn btn-primary">Save Company Profile</button>
+        </form>
+    </div>
+
+    <aside class="side-column">
+        <div class="card info-card">
+            <h3 class="section-label">Preview</h3>
+            <div class="company-row mt-8">
+                {% if company.logo %}
+                    <img src="{{ company.logo.url }}" alt="{{ company.name }}" class="company-logo-md">
+                {% else %}
+                    <div class="company-avatar company-avatar-md">{{ company.initials }}</div>
+                {% endif %}
+                <div>
+                    <div class="summary-name">{{ company.name }}</div>
+                    <div class="muted-text">{{ company.location|default:"Location not set" }}</div>
+                </div>
+            </div>
+            {% if company.website %}
+                <p class="mt-12"><a href="{{ company.website }}" target="_blank" rel="noopener" class="text-link">{{ company.website }}</a></p>
+            {% endif %}
+            <p class="muted-text mt-12 preserve-lines">{{ company.description|default:"Add a short description about your company." }}</p>
+        </div>
+    </aside>
+</div>
+{% endblock %}

@@ -1,0 +1,78 @@
+{% extends "base.html" %}
+
+{% block title %}Applicants for {{ job.title }} — Job.Nest{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <a href="{% url 'applications:employer_dashboard' %}" class="back-link">&larr; Back to Dashboard</a>
+        <h1 class="page-title">Applicants for {{ job.title }}</h1>
+        <p class="page-subtitle">{{ job.location }} &middot; {{ job.get_employment_type_display }}</p>
+    </div>
+    <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-secondary">View Vacancy</a>
+</div>
+
+{% if applications %}
+    <div class="applicant-list">
+        {% for app in applications %}
+            <div class="card applicant-card">
+                <div class="applicant-top">
+                    <div>
+                        <h3 class="applicant-name">
+                            <a href="{% url 'accounts:candidate_public_profile' app.candidate.pk %}">
+                                {% if app.candidate.get_full_name %}{{ app.candidate.get_full_name }}{% else %}{{ app.candidate.username }}{% endif %}
+                            </a>
+                        </h3>
+                        <div class="muted-text small-text">
+                            {{ app.candidate.email }}
+                            {% if app.candidate.profile.location %} &middot; {{ app.candidate.profile.location }}{% endif %}
+                            &middot; Applied {{ app.created_at|date:"M j, Y" }}
+                        </div>
+                    </div>
+                    <span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+                </div>
+
+                {% if app.candidate.profile.skills_list %}
+                    <div class="tag-row mt-12">
+                        {% for skill in app.candidate.profile.skills_list %}
+                            <span class="tag">{{ skill }}</span>
+                        {% endfor %}
+                    </div>
+                {% endif %}
+
+                {% if app.cover_letter %}
+                    <div class="cover-letter-box mt-12">
+                        <div class="mini-label">Cover letter</div>
+                        <p class="preserve-lines">{{ app.cover_letter }}</p>
+                    </div>
+                {% endif %}
+
+                <div class="applicant-footer mt-16">
+                    <div class="applicant-links">
+                        <a href="{% url 'accounts:candidate_public_profile' app.candidate.pk %}" class="btn btn-secondary btn-sm">View Full Profile</a>
+                        {% if app.candidate.profile.cv %}
+                            <a href="{% url 'accounts:download_cv' app.candidate.pk %}" class="btn btn-secondary btn-sm">Download CV</a>
+                        {% endif %}
+                    </div>
+
+                    <form method="post" action="{% url 'applications:update_status' app.pk %}" class="status-form">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                        <select name="status" aria-label="Change application status">
+                            {% for value, label in status_choices %}
+                                <option value="{{ value }}" {% if app.status == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                        <button type="submit" class="btn btn-primary btn-sm">Update Status</button>
+                    </form>
+                </div>
+            </div>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card empty-state">
+        <h3>No applications yet</h3>
+        <p>When candidates apply to this vacancy, their profiles and CVs will appear here.</p>
+    </div>
+{% endif %}
+{% endblock %}

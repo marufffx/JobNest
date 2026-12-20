@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+
+{% block title %}Saved Jobs — Job.Nest{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Saved Jobs</h1>
+        <p class="page-subtitle">Vacancies you bookmarked to review or apply to later.</p>
+    </div>
+    <a href="{% url 'jobs:home' %}" class="btn btn-secondary">Browse More Jobs</a>
+</div>
+
+{% if saved_items %}
+    <div class="job-grid">
+        {% for item in saved_items %}
+            <article class="card job-card">
+                <div class="job-card-top">
+                    <div class="company-row">
+                        {% if item.job.company.logo %}
+                            <img src="{{ item.job.company.logo.url }}" alt="{{ item.job.company.name }}" class="company-logo-sm">
+                        {% else %}
+                            <div class="company-avatar">{{ item.job.company.initials }}</div>
+                        {% endif %}
+                        <div>
+                            <div class="company-name">{{ item.job.company.name }}</div>
+                            <div class="job-date">Saved {{ item.created_at|date:"M j, Y" }}</div>
+                        </div>
+                    </div>
+
+                    <form method="post" action="{% url 'applications:toggle_save_job' item.job.pk %}">
+                        {% csrf_token %}
+                        <input type="hidden" name="next" value="{% url 'applications:saved_jobs' %}">
+                        <button type="submit" class="btn-save is-saved">Remove</button>
+                    </form>
+                </div>
+
+                <h3 class="job-card-title">
+                    <a href="{% url 'jobs:job_detail' item.job.pk %}">{{ item.job.title }}</a>
+                </h3>
+
+                <div class="tag-row">
+                    <span class="tag">{{ item.job.get_employment_type_display }}</span>
+                    <span class="tag">{{ item.job.get_category_display }}</span>
+                </div>
+
+                <div class="job-meta-row">
+                    <span class="job-location">{{ item.job.location }}</span>
+                    <span class="job-salary">{{ item.job.salary_display }}</span>
+                </div>
+
+                <div class="job-card-footer">
+                    <a href="{% url 'jobs:job_detail' item.job.pk %}" class="btn btn-primary btn-sm">Details</a>
+                </div>
+            </article>
+        {% endfor %}
+    </div>
+{% else %}
+    <div class="card empty-state">
+        <h3>No saved jobs</h3>
+        <p>Click "Save" on any job card to keep track of roles you want to revisit.</p>
+        <a href="{% url 'jobs:home' %}" class="btn btn-primary">Explore Vacancies</a>
+    </div>
+{% endif %}
+{% endblock %}

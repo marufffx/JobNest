@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Job.Nest{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <header class="site-header">
+        <div class="container header-inner">
+            <a href="{% url 'jobs:home' %}" class="brand">Job<span class="brand-dot">.</span>Nest</a>
+
+            <button type="button" class="nav-toggle" id="navToggle" aria-label="Toggle menu">Menu</button>
+
+            <nav class="main-nav" id="mainNav">
+                <div class="nav-links">
+                    <a href="{% url 'jobs:home' %}" class="nav-link {% if request.resolver_match.url_name == 'home' %}active{% endif %}">Jobs</a>
+
+                    {% if user.is_authenticated %}
+                        {% if user.profile.is_candidate %}
+                            <a href="{% url 'applications:my_applications' %}" class="nav-link {% if request.resolver_match.url_name == 'my_applications' %}active{% endif %}">My Applications</a>
+                            <a href="{% url 'applications:saved_jobs' %}" class="nav-link {% if request.resolver_match.url_name == 'saved_jobs' %}active{% endif %}">Saved Jobs</a>
+                            <a href="{% url 'accounts:candidate_profile' %}" class="nav-link {% if request.resolver_match.url_name == 'candidate_profile' %}active{% endif %}">Profile</a>
+                        {% elif user.profile.is_employer %}
+                            <a href="{% url 'applications:employer_dashboard' %}" class="nav-link {% if request.resolver_match.url_name == 'employer_dashboard' %}active{% endif %}">Dashboard</a>
+                            <a href="{% url 'accounts:company_profile' %}" class="nav-link {% if request.resolver_match.url_name == 'company_profile' %}active{% endif %}">Company Profile</a>
+                            <a href="{% url 'jobs:job_create' %}" class="btn btn-primary btn-sm">Post a Job</a>
+                        {% endif %}
+                    {% endif %}
+                </div>
+
+                <div class="nav-auth">
+                    {% if user.is_authenticated %}
+                        <span class="nav-user">{{ user.username }}</span>
+                        <form method="post" action="{% url 'accounts:logout' %}" class="inline-form">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-secondary btn-sm">Log out</button>
+                        </form>
+                    {% else %}
+                        <a href="{% url 'accounts:login' %}" class="nav-link">Log in</a>
+                        <a href="{% url 'accounts:register' %}" class="btn btn-primary btn-sm">Sign up</a>
+                    {% endif %}
+                </div>
+            </nav>
+        </div>
+    </header>
+
+    <main class="main-content">
+        <div class="container">
+            {% if messages %}
+                <div class="messages-stack">
+                    {% for message in messages %}
+                        <div class="alert alert-{{ message.tags|default:'info' }}">
+                            <span>{{ message }}</span>
+                            <button type="button" class="alert-close" aria-label="Close">&times;</button>
+                        </div>
+                    {% endfor %}
+                </div>
+            {% endif %}
+
+            {% block content %}{% endblock %}
+        </div>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container footer-inner">
+            <span class="footer-brand">Job.Nest</span>
+            <span class="footer-note">Simple job search platform built with Django.</span>
+        </div>
+    </footer>
+
+    <script src="{% static 'js/main.js' %}"></script>
+</body>
+</html>

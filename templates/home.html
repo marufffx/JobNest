@@ -1,0 +1,161 @@
+{% extends "base.html" %}
+
+{% block title %}Browse Jobs — Job.Nest{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1 class="page-title">Available Jobs</h1>
+        <p class="page-subtitle">Browse open roles, filter by preferences, and apply directly.</p>
+    </div>
+    {% if user.is_authenticated and user.profile.is_employer %}
+        <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">Post a Vacancy</a>
+    {% endif %}
+</div>
+
+<div class="jobs-layout">
+    <aside class="filters-sidebar">
+        <div class="card filter-card">
+            <div class="filter-header">
+                <h2 class="section-label">Filters</h2>
+                {% if has_filters %}
+                    <a href="{% url 'jobs:home' %}" class="text-link">Reset</a>
+                {% endif %}
+            </div>
+
+            <form method="get" action="{% url 'jobs:home' %}" class="filter-form">
+                {% if filters.q %}
+                    <input type="hidden" name="q" value="{{ filters.q }}">
+                {% endif %}
+
+                <div class="form-group">
+                    <label for="filter-category">Category</label>
+                    <select name="category" id="filter-category">
+                        <option value="">All categories</option>
+                        {% for value, label in categories %}
+                            <option value="{{ value }}" {% if filters.category == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="filter-location">Location</label>
+                    <input type="text" name="location" id="filter-location" value="{{ filters.location }}" placeholder="e.g. New York, Remote">
+                </div>
+
+                <div class="form-group">
+                    <label for="filter-type">Employment type</label>
+                    <select name="employment_type" id="filter-type">
+                        <option value="">Any type</option>
+                        {% for value, label in employment_types %}
+                            <option value="{{ value }}" {% if filters.employment_type == value %}selected{% endif %}>{{ label }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Monthly salary ($)</label>
+                    <div class="salary-inputs">
+                        <input type="number" name="salary_min" value="{{ filters.salary_min }}" placeholder="Min" min="0">
+                        <input type="number" name="salary_max" value="{{ filters.salary_max }}" placeholder="Max" min="0">
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary btn-block">Apply Filters</button>
+            </form>
+        </div>
+    </aside>
+
+    <section class="jobs-main">
+        <form method="get" action="{% url 'jobs:home' %}" class="search-bar card">
+            <input type="text" name="q" value="{{ filters.q }}" placeholder="Search by job title, company, or skill..." aria-label="Search jobs">
+            {% if filters.category %}<input type="hidden" name="category" value="{{ filters.category }}">{% endif %}
+            {% if filters.location %}<input type="hidden" name="location" value="{{ filters.location }}">{% endif %}
+            {% if filters.employment_type %}<input type="hidden" name="employment_type" value="{{ filters.employment_type }}">{% endif %}
+            {% if filters.salary_min %}<input type="hidden" name="salary_min" value="{{ filters.salary_min }}">{% endif %}
+            {% if filters.salary_max %}<input type="hidden" name="salary_max" value="{{ filters.salary_max }}">{% endif %}
+            <button type="submit" class="btn btn-primary">Search</button>
+        </form>
+
+        <div class="results-bar">
+            <span class="results-count">
+                {{ total_count }} {% if total_count == 1 %}job{% else %}jobs{% endif %} found
+            </span>
+            {% if has_filters %}
+                <a href="{% url 'jobs:home' %}" class="text-link">Clear all filters</a>
+            {% endif %}
+        </div>
+
+        {% if page_obj.object_list %}
+            <div class="job-grid">
+                {% for job in page_obj %}
+                    <article class="card job-card">
+                        <div class="job-card-top">
+                            <div class="company-row">
+                                {% if job.company.logo %}
+                                    <img src="{{ job.company.logo.url }}" alt="{{ job.company.name }}" class="company-logo-sm">
+                                {% else %}
+                                    <div class="company-avatar">{{ job.company.initials }}</div>
+                                {% endif %}
+                                <div>
+                                    <div class="company-name">{{ job.company.name }}</div>
+                                    <div class="job-date">{{ job.created_at|date:"M j, Y" }}</div>
+                                </div>
+                            </div>
+
+                            {% if user.is_authenticated and user.profile.is_candidate %}
+                                <form method="post" action="{% url 'applications:toggle_save_job' job.pk %}" class="save-job-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <button type="submit" class="btn-save {% if job.pk in saved_job_ids %}is-saved{% endif %}">
+                                        {% if job.pk in saved_job_ids %}Saved{% else %}Save{% endif %}
+                                    </button>
+                                </form>
+                            {% endif %}
+                        </div>
+
+                        <h3 class="job-card-title">
+                            <a href="{% url 'jobs:job_detail' job.pk %}">{{ job.title }}</a>
+                        </h3>
+
+                        <div class="tag-row">
+                            <span class="tag">{{ job.get_employment_type_display }}</span>
+                            <span class="tag">{{ job.get_category_display }}</span>
+                            <span class="tag">{{ job.get_experience_level_display }}</span>
+                        </div>
+
+                        <div class="job-meta-row">
+                            <span class="job-location">{{ job.location }}</span>
+                            <span class="job-salary">{{ job.salary_display }}</span>
+                        </div>
+
+                        <div class="job-card-footer">
+                            <a href="{% url 'jobs:job_detail' job.pk %}" class="btn btn-primary btn-sm">Details</a>
+                        </div>
+                    </article>
+                {% endfor %}
+            </div>
+
+            {% if page_obj.has_other_pages %}
+                <nav class="pagination" aria-label="Pagination">
+                    {% if page_obj.has_previous %}
+                        <a href="?page={{ page_obj.previous_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="btn btn-secondary btn-sm">Previous</a>
+                    {% endif %}
+                    <span class="pagination-info">Page {{ page_obj.number }} of {{ page_obj.paginator.num_pages }}</span>
+                    {% if page_obj.has_next %}
+                        <a href="?page={{ page_obj.next_page_number }}{% if query_string %}&{{ query_string }}{% endif %}" class="btn btn-secondary btn-sm">Next</a>
+                    {% endif %}
+                </nav>
+            {% endif %}
+        {% else %}
+            <div class="card empty-state">
+                <h3>No matching vacancies found</h3>
+                <p>Try adjusting your search keywords or removing some filters.</p>
+                {% if has_filters %}
+                    <a href="{% url 'jobs:home' %}" class="btn btn-secondary">Show all jobs</a>
+                {% endif %}
+            </div>
+        {% endif %}
+    </section>
+</div>
+{% endblock %}

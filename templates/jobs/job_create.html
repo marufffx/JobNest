@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+
+{% block title %}Post a New Job — Job.Nest{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <a href="{% url 'applications:employer_dashboard' %}" class="back-link">&larr; Back to Dashboard</a>
+        <h1 class="page-title">Post a New Job</h1>
+        <p class="page-subtitle">Publishing under <strong>{{ company.name }}</strong>.</p>
+    </div>
+</div>
+
+<div class="card form-card form-card-narrow">
+    <form method="post" novalidate>
+        {% csrf_token %}
+        {% include "jobs/_job_form_fields.html" %}
+        <div class="form-actions">
+            <button type="submit" class="btn btn-primary">Publish Vacancy</button>
+            <a href="{% url 'applications:employer_dashboard' %}" class="btn btn-secondary">Cancel</a>
+        </div>
+    </form>
+</div>
+{% endblock %}

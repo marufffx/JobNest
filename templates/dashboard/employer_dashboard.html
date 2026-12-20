@@ -1,0 +1,152 @@
+{% extends "base.html" %}
+
+{% block title %}Employer Dashboard — Job.Nest{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1 class="page-title">{{ company.name }} — Dashboard</h1>
+        <p class="page-subtitle">Manage your published job listings and review candidate applications.</p>
+    </div>
+    <div class="head-actions">
+        <a href="{% url 'accounts:company_profile' %}" class="btn btn-secondary">Edit Company Profile</a>
+        <a href="{% url 'jobs:job_create' %}" class="btn btn-primary">Post a Job</a>
+    </div>
+</div>
+
+<div class="stats-grid">
+    <div class="card stat-card">
+        <span class="mini-label">Published Vacancies</span>
+        <strong class="stat-value">{{ total_jobs }}</strong>
+    </div>
+    <div class="card stat-card">
+        <span class="mini-label">Total Applications</span>
+        <strong class="stat-value">{{ total_applications }}</strong>
+    </div>
+    <div class="card stat-card">
+        <span class="mini-label">Pending Review</span>
+        <strong class="stat-value">{{ pending_count }}</strong>
+    </div>
+</div>
+
+<section class="card table-card mt-24">
+    <div class="table-card-header">
+        <h2 class="card-section-title">Your Job Vacancies</h2>
+        <a href="{% url 'jobs:job_create' %}" class="text-link">+ New vacancy</a>
+    </div>
+
+    {% if jobs %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Title</th>
+                        <th>Location</th>
+                        <th>Type</th>
+                        <th>Posted</th>
+                        <th>Applicants</th>
+                        <th class="text-right">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for job in jobs %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'jobs:job_detail' job.pk %}" class="table-title-link">{{ job.title }}</a>
+                            </td>
+                            <td>{{ job.location }}</td>
+                            <td><span class="tag">{{ job.get_employment_type_display }}</span></td>
+                            <td>{{ job.created_at|date:"M j, Y" }}</td>
+                            <td>
+                                <a href="{% url 'applications:job_applications' job.pk %}" class="text-link">
+                                    {{ job.applicant_count }} {% if job.applicant_count == 1 %}applicant{% else %}applicants{% endif %}
+                                </a>
+                            </td>
+                            <td class="text-right actions-cell">
+                                <a href="{% url 'jobs:job_edit' job.pk %}" class="btn btn-secondary btn-xs">Edit</a>
+                                <a href="{% url 'jobs:job_delete' job.pk %}" class="btn btn-danger-outline btn-xs">Delete</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-inline">
+            <p>You haven't posted any vacancies yet.</p>
+            <a href="{% url 'jobs:job_create' %}" class="btn btn-primary btn-sm mt-8">Post your first job</a>
+        </div>
+    {% endif %}
+</section>
+
+<section class="card table-card mt-24">
+    <div class="table-card-header">
+        <h2 class="card-section-title">Received Applications</h2>
+        <div class="status-filters">
+            <a href="{% url 'applications:employer_dashboard' %}" class="filter-pill {% if not status_filter %}active{% endif %}">All</a>
+            {% for value, label in status_choices %}
+                <a href="?status={{ value }}" class="filter-pill {% if status_filter == value %}active{% endif %}">{{ label }}</a>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% if applications %}
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Candidate</th>
+                        <th>Vacancy</th>
+                        <th>Applied</th>
+                        <th>CV</th>
+                        <th>Status</th>
+                        <th class="text-right">Update Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'accounts:candidate_public_profile' app.candidate.pk %}" class="table-title-link">
+                                    {% if app.candidate.get_full_name %}{{ app.candidate.get_full_name }}{% else %}{{ app.candidate.username }}{% endif %}
+                                </a>
+                                <div class="muted-text small-text">{{ app.candidate.email }}</div>
+                            </td>
+                            <td>
+                                <a href="{% url 'applications:job_applications' app.job.pk %}" class="text-link">{{ app.job.title }}</a>
+                            </td>
+                            <td>{{ app.created_at|date:"M j, Y" }}</td>
+                            <td>
+                                {% if app.candidate.profile.cv %}
+                                    <a href="{% url 'accounts:download_cv' app.candidate.pk %}" class="text-link">Download</a>
+                                {% else %}
+                                    <span class="muted-text">None</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                <span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+                            </td>
+                            <td class="text-right">
+                                <form method="post" action="{% url 'applications:update_status' app.pk %}" class="status-form">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="next" value="{{ request.get_full_path }}">
+                                    <select name="status" aria-label="Change application status">
+                                        {% for value, label in status_choices %}
+                                            <option value="{{ value }}" {% if app.status == value %}selected{% endif %}>{{ label }}</option>
+                                        {% endfor %}
+                                    </select>
+                                    <button type="submit" class="btn btn-primary btn-xs">Save</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    {% else %}
+        <div class="empty-inline">
+            <p>No applications found{% if status_filter %} with this status{% endif %}.</p>
+        </div>
+    {% endif %}
+</section>
+{% endblock %}

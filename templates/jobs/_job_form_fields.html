@@ -1,0 +1,65 @@
+{% if form.non_field_errors %}
+    <div class="form-errors">
+        {% for error in form.non_field_errors %}
+            <p>{{ error }}</p>
+        {% endfor %}
+    </div>
+{% endif %}
+
+<div class="form-group">
+    <label for="{{ form.title.id_for_label }}">Job title</label>
+    {{ form.title }}
+    {% if form.title.errors %}<div class="field-error">{{ form.title.errors.0 }}</div>{% endif %}
+</div>
+
+<div class="form-row">
+    <div class="form-group">
+        <label for="{{ form.category.id_for_label }}">Category</label>
+        {{ form.category }}
+        {% if form.category.errors %}<div class="field-error">{{ form.category.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="form-group">
+        <label for="{{ form.location.id_for_label }}">Location</label>
+        {{ form.location }}
+        {% if form.location.errors %}<div class="field-error">{{ form.location.errors.0 }}</div>{% endif %}
+    </div>
+</div>
+
+<div class="form-row">
+    <div class="form-group">
+        <label for="{{ form.employment_type.id_for_label }}">Employment type</label>
+        {{ form.employment_type }}
+        {% if form.employment_type.errors %}<div class="field-error">{{ form.employment_type.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="form-group">
+        <label for="{{ form.experience_level.id_for_label }}">Experience level</label>
+        {{ form.experience_level }}
+        {% if form.experience_level.errors %}<div class="field-error">{{ form.experience_level.errors.0 }}</div>{% endif %}
+    </div>
+</div>
+
+<div class="form-row">
+    <div class="form-group">
+        <label for="{{ form.salary_min.id_for_label }}">Minimum salary ($/month, optional)</label>
+        {{ form.salary_min }}
+        {% if form.salary_min.errors %}<div class="field-error">{{ form.salary_min.errors.0 }}</div>{% endif %}
+    </div>
+    <div class="form-group">
+        <label for="{{ form.salary_max.id_for_label }}">Maximum salary ($/month, optional)</label>
+        {{ form.salary_max }}
+        {% if form.salary_max.errors %}<div class="field-error">{{ form.salary_max.errors.0 }}</div>{% endif %}
+    </div>
+</div>
+
+<div class="form-group">
+    <label for="{{ form.required_skills.id_for_label }}">Required skills</label>
+    {{ form.required_skills }}
+    <small class="help-text">Separate skills with commas (e.g. Python, Django, SQL).</small>
+    {% if form.required_skills.errors %}<div class="field-error">{{ form.required_skills.errors.0 }}</div>{% endif %}
+</div>
+
+<div class="form-group">
+    <label for="{{ form.description.id_for_label }}">Job description</label>
+    {{ form.description }}
+    {% if form.description.errors %}<div class="field-error">{{ form.description.errors.0 }}</div>{% endif %}
+</div>

@@ -1,0 +1,63 @@
+{% extends "base.html" %}
+
+{% block title %}My Applications — Job.Nest{% endblock %}
+
+{% block content %}
+<div class="page-head">
+    <div>
+        <h1 class="page-title">My Applications</h1>
+        <p class="page-subtitle">Track the status of the jobs you have applied to.</p>
+    </div>
+    <div class="status-filters">
+        <a href="{% url 'applications:my_applications' %}" class="filter-pill {% if not status_filter %}active{% endif %}">All</a>
+        {% for value, label in status_choices %}
+            <a href="?status={{ value }}" class="filter-pill {% if status_filter == value %}active{% endif %}">{{ label }}</a>
+        {% endfor %}
+    </div>
+</div>
+
+{% if applications %}
+    <div class="card table-card">
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                    <tr>
+                        <th>Job Title</th>
+                        <th>Company</th>
+                        <th>Location</th>
+                        <th>Salary</th>
+                        <th>Applied On</th>
+                        <th>Status</th>
+                        <th class="text-right">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for app in applications %}
+                        <tr>
+                            <td>
+                                <a href="{% url 'jobs:job_detail' app.job.pk %}" class="table-title-link">{{ app.job.title }}</a>
+                            </td>
+                            <td>{{ app.job.company.name }}</td>
+                            <td>{{ app.job.location }}</td>
+                            <td>{{ app.job.salary_display }}</td>
+                            <td>{{ app.created_at|date:"M j, Y" }}</td>
+                            <td>
+                                <span class="status-badge status-{{ app.status }}">{{ app.get_status_display }}</span>
+                            </td>
+                            <td class="text-right">
+                                <a href="{% url 'jobs:job_detail' app.job.pk %}" class="btn btn-secondary btn-xs">Details</a>
+                            </td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+{% else %}
+    <div class="card empty-state">
+        <h3>No applications yet</h3>
+        <p>You haven't submitted any job applications{% if status_filter %} with this status{% endif %}.</p>
+        <a href="{% url 'jobs:home' %}" class="btn btn-primary">Browse Jobs</a>
+    </div>
+{% endif %}
+{% endblock %}
